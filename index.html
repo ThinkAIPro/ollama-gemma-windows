@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ollama + Gemma3:1b no Windows · ThinkAI Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0b0e16;
+      --surface:   #121624;
+      --surface2:  #19203a;
+      --border:    #242c4a;
+      --win:       #00a4ef;
+      --win-dim:   #00a4ef18;
+      --green:     #2ecc71;
+      --orange:    #ffa64d;
+      --purple:    #a78bfa;
+      --text:      #becadd;
+      --text-dim:  #535f80;
+      --text-head: #eef1fb;
+      --radius:    10px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.75; }
+
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: #0b0e16ee; backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 6vw;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-brand { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--win); }
+    .nav-links { display: flex; gap: 22px; }
+    .nav-links a { font-size: 13px; color: var(--text-dim); text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: var(--win); }
+    @media(max-width:680px){ .nav-links { display: none; } }
+
+    .hero { padding: 80px 8vw 70px; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+    .hero::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 55% 70% at 92% 40%, #00a4ef0c 0%, transparent 70%),
+                  radial-gradient(ellipse 35% 50% at 8% 85%, #a78bfa08 0%, transparent 60%);
+    }
+    .hero-tag {
+      display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: var(--win); letter-spacing: .15em; text-transform: uppercase;
+      border: 1px solid #00a4ef40; background: #00a4ef10;
+      padding: 4px 14px; border-radius: 100px; margin-bottom: 20px;
+    }
+    .hero h1 { font-size: clamp(2rem, 5.5vw, 3.4rem); font-weight: 700; color: var(--text-head); line-height: 1.12; max-width: 700px; margin-bottom: 20px; }
+    .hero h1 em { font-style: normal; color: var(--win); }
+    .hero-sub { max-width: 580px; color: var(--text-dim); font-size: 16px; margin-bottom: 32px; }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 5px 14px; border-radius: 100px; border: 1px solid var(--border); color: var(--text-dim); background: var(--surface2); }
+    .pill.win { border-color: var(--win); color: var(--win); }
+    .pill.green { border-color: var(--green); color: var(--green); }
+    .pill.purple { border-color: var(--purple); color: var(--purple); }
+
+    .wrap { max-width: 840px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 72px 0; border-top: 1px solid var(--border); }
+    .label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--win); letter-spacing: .15em; text-transform: uppercase; margin-bottom: 10px; }
+    h2 { font-size: clamp(1.3rem, 2.5vw, 1.9rem); font-weight: 700; color: var(--text-head); margin-bottom: 14px; }
+    h3 { font-size: 16px; font-weight: 600; color: var(--text-head); margin-bottom: 10px; }
+    p { margin-bottom: 14px; }
+
+    .code-block { background: #07090f; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin: 16px 0; }
+    .code-header { background: var(--surface2); padding: 9px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .code-lang { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dim); letter-spacing: .1em; }
+    .code-actions { display: flex; gap: 8px; align-items: center; }
+    .file-tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--win); background: var(--win-dim); border: 1px solid #00a4ef30; padding: 2px 10px; border-radius: 100px; }
+    .copy-btn { background: none; border: 1px solid var(--border); color: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 4px 12px; border-radius: 6px; cursor: pointer; transition: all .2s; }
+    .copy-btn:hover { border-color: var(--win); color: var(--win); }
+    .copy-btn.copied { border-color: var(--win); color: var(--win); }
+    pre { padding: 20px 22px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.8; }
+
+    .kw  { color: var(--purple); }
+    .fn  { color: var(--win); }
+    .str { color: var(--orange); }
+    .cmt { color: var(--text-dim); font-style: italic; }
+    .grn { color: var(--green); }
+    .num { color: var(--green); }
+
+    .steps { display: flex; flex-direction: column; gap: 40px; margin-top: 36px; }
+    .step { display: grid; grid-template-columns: 46px 1fr; gap: 0 20px; }
+    .step-num {
+      width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0; margin-top: 2px;
+      background: var(--win-dim); border: 1px solid var(--win);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: var(--win);
+    }
+    .step-body h3 { margin-bottom: 8px; }
+
+    .req-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 12px; margin: 24px 0; }
+    .req-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; transition: border-color .2s; }
+    .req-card:hover { border-color: var(--win); }
+    .req-label { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .08em; }
+    .req-value { font-size: 15px; font-weight: 600; color: var(--text-head); }
+    .req-note { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+    .alert { background: #ffa64d10; border: 1px solid #ffa64d35; border-left: 3px solid var(--orange); border-radius: var(--radius); padding: 14px 18px; margin: 16px 0; font-size: 14px; }
+    .alert strong { color: var(--orange); }
+    .tip { background: #00a4ef10; border: 1px solid #00a4ef35; border-left: 3px solid var(--win); border-radius: var(--radius); padding: 14px 18px; margin: 16px 0; font-size: 14px; }
+    .tip strong { color: var(--win); }
+    .info { background: #a78bfa10; border: 1px solid #a78bfa35; border-left: 3px solid var(--purple); border-radius: var(--radius); padding: 14px 18px; margin: 16px 0; font-size: 14px; }
+    .info strong { color: var(--purple); }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    .models-grid { display: grid; gap: 12px; margin-top: 20px; }
+    .model-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; align-items: start; transition: border-color .2s; }
+    .model-card:hover { border-color: var(--win); }
+    .model-card.best { border-color: var(--win); }
+    .model-name { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: var(--text-head); }
+    .model-badge { font-family: 'JetBrains Mono', monospace; font-size: 10px; background: var(--win-dim); color: var(--win); border: 1px solid var(--win); padding: 2px 10px; border-radius: 100px; white-space: nowrap; }
+    .model-meta { font-size: 13px; color: var(--text-dim); }
+    .model-meta span { color: var(--text); }
+
+    footer { border-top: 1px solid var(--border); padding: 40px 0; text-align: center; }
+    footer p { font-size: 13px; color: var(--text-dim); margin-bottom: 6px; }
+    footer a { color: var(--win); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media(max-width:520px){
+      .step { grid-template-columns: 36px 1fr; gap: 0 12px; }
+      .step-num { width: 36px; height: 36px; font-size: 11px; }
+      .hero { padding: 60px 6vw 50px; }
+    }
+    @media(prefers-reduced-motion: reduce){ * { transition: none !important; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">$ ThinkAI Pro / ollama-pc</span>
+  <div class="nav-links">
+    <a href="#requisitos">Requisitos</a>
+    <a href="#instalacao">Instalação</a>
+    <a href="#modelo">Modelo</a>
+    <a href="#interface">Interface Web</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <p class="hero-tag">// Tutorial · Windows</p>
+  <h1>Ollama + Gemma3 no <em>Windows</em></h1>
+  <p class="hero-sub">
+    Instale o Ollama, baixe o modelo gemma3:1b do Google e converse com ele por uma interface no navegador — tudo rodando localmente no seu PC, sem internet.
+  </p>
+  <div class="hero-pills">
+    <span class="pill win">Windows 10/11</span>
+    <span class="pill green">Gemma3:1b</span>
+    <span class="pill purple">Interface Web</span>
+    <span class="pill">100% Offline</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- REQUISITOS -->
+  <section id="requisitos">
+    <div class="wrap">
+      <p class="label">Antes de começar</p>
+      <h2>Requisitos do PC</h2>
+      <p>O gemma3:1b é um modelo bem leve — a maioria dos PCs modernos roda sem problema, mesmo sem placa de vídeo dedicada.</p>
+
+      <div class="req-grid">
+        <div class="req-card">
+          <div class="req-label">Sistema</div>
+          <div class="req-value">Windows 10/11</div>
+          <div class="req-note">64 bits</div>
+        </div>
+        <div class="req-card">
+          <div class="req-label">RAM</div>
+          <div class="req-value">4 GB+</div>
+          <div class="req-note">8 GB ou mais é o ideal</div>
+        </div>
+        <div class="req-card">
+          <div class="req-label">Armazenamento</div>
+          <div class="req-value">2 GB livres</div>
+          <div class="req-note">Para o Ollama + modelo</div>
+        </div>
+        <div class="req-card">
+          <div class="req-label">GPU</div>
+          <div class="req-value">Opcional</div>
+          <div class="req-note">Acelera, mas não é obrigatória</div>
+        </div>
+      </div>
+
+      <div class="tip">
+        <strong>💡 Sobre a GPU:</strong> Se você tiver uma placa NVIDIA, o Ollama usa ela automaticamente pra acelerar — não precisa configurar nada. Sem GPU, ele roda na CPU mesmo, só um pouco mais devagar.
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALAÇÃO -->
+  <section id="instalacao">
+    <div class="wrap">
+      <p class="label">Passo a passo</p>
+      <h2>Instalando o Ollama no Windows</h2>
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>Baixe o instalador oficial</h3>
+            <p>Acesse o site oficial e baixe o instalador para Windows:</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">URL</span>
+                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+              </div>
+              <pre>https://ollama.com/download/windows</pre>
+            </div>
+            <p>O download é um arquivo <code>OllamaSetup.exe</code> de aproximadamente 200 MB.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>Execute o instalador</h3>
+            <p>Dê duplo clique no <code>OllamaSetup.exe</code> e clique em <strong>Install</strong>. Não precisa escolher pasta nem configurar nada — é automático.</p>
+            <div class="info">
+              <strong>ℹ️ Nota:</strong> O Ollama se instala como um serviço que já fica rodando em segundo plano (ícone na bandeja do sistema, perto do relógio). Você não precisa abrir nenhum terminal pra "iniciar" ele.
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>Confirme que está rodando</h3>
+            <p>Abra o <strong>PowerShell</strong> ou <strong>Prompt de Comando</strong> (pressione <code>Win + R</code>, digite <code>cmd</code> e Enter) e teste:</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">POWERSHELL</span>
+                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+              </div>
+              <pre><span class="grn">ollama</span> --version</pre>
+            </div>
+            <p>Se aparecer um número de versão, está tudo certo.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- MODELO -->
+  <section id="modelo">
+    <div class="wrap">
+      <p class="label">Baixando a IA</p>
+      <h2>Instalando o Gemma3:1b</h2>
+      <p>O <strong>gemma3:1b</strong> é o modelo compacto do Google — leve, rápido e ótimo para um primeiro contato com IA local.</p>
+
+      <div class="models-grid">
+        <div class="model-card best">
+          <div>
+            <div class="model-name">gemma3:1b</div>
+            <div class="model-meta">Tamanho: <span>~815 MB</span> · RAM: <span>4 GB+</span></div>
+            <div class="model-meta" style="margin-top:6px;">Modelo do Google, compacto e eficiente. Ótimo para perguntas rápidas, resumos e conversas gerais.</div>
+          </div>
+          <div><span class="model-badge">⭐ Usado neste tutorial</span></div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">POWERSHELL</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+        <pre><span class="cmt"># Baixa e já abre o chat no terminal</span>
+<span class="grn">ollama</span> run gemma3:1b</pre>
+      </div>
+
+      <p>Na primeira vez, ele baixa o modelo (pode levar alguns minutos). Depois disso, o prompt <code>&gt;&gt;&gt;</code> aparece e você já pode conversar direto no terminal.</p>
+
+      <div class="tip">
+        <strong>💡 Dica:</strong> Para sair do chat no terminal, digite <code>/bye</code> ou pressione <code>Ctrl + D</code>.
+      </div>
+
+      <hr/>
+
+      <h3>Comandos úteis</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">POWERSHELL</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+        <pre><span class="cmt"># Ver modelos instalados</span>
+<span class="grn">ollama</span> list
+
+<span class="cmt"># Baixar sem abrir o chat</span>
+<span class="grn">ollama</span> pull gemma3:1b
+
+<span class="cmt"># Remover o modelo (libera espaço)</span>
+<span class="grn">ollama</span> rm gemma3:1b
+
+<span class="cmt"># Testar se o servidor está respondendo</span>
+<span class="grn">curl</span> http://localhost:11434</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERFACE WEB -->
+  <section id="interface">
+    <div class="wrap">
+      <p class="label">Próximo passo</p>
+      <h2>Uma interface bonita no navegador</h2>
+      <p>O terminal funciona, mas que tal uma interface visual estilo ChatGPT? Preparei um arquivo separado: <code>gemma-chat-pc.html</code> — é só abrir direto no navegador, sem instalar nada.</p>
+
+      <div class="info">
+        <strong>ℹ️ Como funciona:</strong> O arquivo HTML roda inteiramente no seu navegador e se conecta ao Ollama através de <code>http://localhost:11434</code> — a mesma porta que o serviço do Windows já deixa aberta automaticamente.
+      </div>
+
+      <h3 style="margin-top:28px;">Passos rápidos</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">CHECKLIST</span>
+        </div>
+        <pre><span class="num">1.</span> Confirme que o Ollama está rodando (ícone na bandeja do sistema)
+<span class="num">2.</span> Baixe o arquivo <span class="fn">gemma-chat-pc.html</span>
+<span class="num">3.</span> Dê duplo clique nele — abre direto no navegador padrão
+<span class="num">4.</span> Confira o status de conexão no topo da interface
+<span class="num">5.</span> Comece a conversar!</pre>
+      </div>
+
+      <div class="alert">
+        <strong>⚠ Sobre CORS:</strong> O Ollama no Windows já vem configurado para aceitar requisições do navegador por padrão. Se mesmo assim a interface não conectar, veja a seção de solução de problemas no README específico da interface.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Tutorial produzido para o canal <a href="#">ThinkAI Pro</a></p>
+    <p>Documentação oficial: <a href="https://ollama.com/docs" target="_blank">ollama.com/docs</a></p>
+    <p style="margin-top:16px;font-size:12px;">Feito com ❤️ · Aberto para contribuições no GitHub</p>
+  </div>
+</footer>
+
+<script>
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = '✓ Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
