@@ -323,11 +323,35 @@
           <span class="code-lang">POWERSHELL</span>
           <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
         </div>
-        <pre><span class="cmt"># Ver modelos instalados</span>
+        <pre>
 
-<span class="grn">docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main</span> http://localhost:11434</pre>
+<span class="grn">docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main</span></pre>
+           <p>O comando acima irá baixar a imagem e iniciar a interface conectada ao Ollama local.</p>
+              
       </div>
 
+        <!-- ACESSAR INTERFACE WEB -->
+  <section id="interface">
+    <div class="wrap">
+      <p class="label">Acessar Interface</p>
+      <h2>Passo 3: Acessar a Interface</h2>
+      <p>Abra o seu navegador web.Acesse o endereço: </p>
+        
+        http://localhost:3000.
+      <p>Crie a sua conta de administrador na tela inicial e comece a interagir com os seus modelos locais!</p>
+
+            <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">no navagador</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+        <pre>
+
+<span class="grn">http://localhost:3000</span></pre>
+           <p>O comando acima irá baixar a imagem e iniciar a interface conectada ao Ollama local.</p>
+              
+      </div>
+      
       <div class="alert">
         <strong>⚠ Sobre CORS:</strong> O Ollama no Windows já vem configurado para aceitar requisições do navegador por padrão. Se mesmo assim a interface não conectar, veja a seção de solução de problemas no README específico da interface.
       </div>
