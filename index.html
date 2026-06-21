@@ -313,23 +313,19 @@
   <section id="interface">
     <div class="wrap">
       <p class="label">Próximo passo</p>
-      <h2>Uma interface bonita no navegador</h2>
-      <p>O terminal funciona, mas que tal uma interface visual estilo ChatGPT? Preparei um arquivo separado: <code>gemma-chat-pc.html</code> — é só abrir direto no navegador, sem instalar nada.</p>
+      <h2>Passo 2: Instalar a Interface Web (Open WebUI)</h2>
+      <p>O método mais seguro e oficial para subir a interface gráfica é através do Docker:Baixe e instale o Docker Desktop e certifique-se de que ele está aberto e em execução.Abra o seu terminal (Prompt de Comando ou PowerShell) e digite o comando abaixo para baixar e rodar o Open WebUI:</p>
 
-      <div class="info">
-        <strong>ℹ️ Como funciona:</strong> O arquivo HTML roda inteiramente no seu navegador e se conecta ao Ollama através de <code>http://localhost:11434</code> — a mesma porta que o serviço do Windows já deixa aberta automaticamente.
-      </div>
+      <h3 style="margin-top:28px;">Após instalar o Docker</h3>
 
-      <h3 style="margin-top:28px;">Passos rápidos</h3>
-      <div class="code-block">
+            <div class="code-block">
         <div class="code-header">
-          <span class="code-lang">CHECKLIST</span>
+          <span class="code-lang">POWERSHELL</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
         </div>
-        <pre><span class="num">1.</span> Confirme que o Ollama está rodando (ícone na bandeja do sistema)
-<span class="num">2.</span> Baixe o arquivo <span class="fn">gemma-chat-pc.html</span>
-<span class="num">3.</span> Dê duplo clique nele — abre direto no navegador padrão
-<span class="num">4.</span> Confira o status de conexão no topo da interface
-<span class="num">5.</span> Comece a conversar!</pre>
+        <pre><span class="cmt"># Ver modelos instalados</span>
+
+<span class="grn">docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main</span> http://localhost:11434</pre>
       </div>
 
       <div class="alert">
